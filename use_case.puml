@@ -1,0 +1,87 @@
+﻿@startuml
+!theme plain
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI", "Helvetica", Arial
+skinparam defaultFontSize 11
+skinparam defaultTextAlignment center
+
+' Elegancka minimalistyczna paleta barw
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.2
+
+skinparam actor {
+  BackgroundColor #F8FAFC
+  BorderColor #0F172A
+  BorderThickness 1.5
+  FontStyle bold
+}
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #0284C7
+  BorderThickness 1.3
+  FontColor #0F172A
+}
+
+skinparam rectangle {
+  BorderColor #64748B
+  BorderThickness 1.2
+  BackgroundColor #FAFAFA
+  FontStyle bold
+  FontColor #0F172A
+}
+
+actor "Badacz / Analityk\n(Aktor główny)" as Researcher
+
+rectangle "System Benchmarku Szeregów Czasowych" {
+  
+  ' Rząd 1: Główne akcje badacza
+  usecase "UC4: Wyznacz prognozy\nmodeli bazowych" as UC4
+  usecase "UC5: Trenuj i prognozuj\nmodelami klasycznymi" as UC5
+  usecase "UC7: Oblicz metryki jakości\n(MASE, MAE, RMSE)" as UC7
+  usecase "UC1: Załaduj korpus\ni manifest danych" as UC1
+  usecase "UC6: Prognozuj zero-shot\nmodelami foundation" as UC6
+
+  ' Rząd 2: Przypadki wspierające i rozszerzające
+  usecase "UC2: Dołącz cechy\nkalendarza świąt PL" as UC2
+  usecase "UC3: Podziel szeregi\nwg walk-forward" as UC3
+  usecase "UC8: Wykonaj test\nDiebolda-Mariano" as UC8
+
+  ' Pozycjonowanie rzędów
+  UC4 -[hidden]right-> UC5
+  UC5 -[hidden]right-> UC7
+  UC7 -[hidden]right-> UC1
+  UC1 -[hidden]right-> UC6
+
+  UC2 -[hidden]right-> UC3
+  UC3 -[hidden]right-> UC8
+
+  UC5 -[hidden]down-> UC2
+  UC7 -[hidden]down-> UC8
+}
+
+actor "API Źródeł Danych\n(PSE, NBP)" as DataAPI
+actor "Repozytorium Modeli\n(HuggingFace)" as ModelHub
+
+' Badacz inicjuje przypadki z rzędu 1
+Researcher --> UC4
+Researcher --> UC5
+Researcher --> UC7
+Researcher --> UC1
+Researcher --> UC6
+
+' Relacje include (w dół do rzędu 2)
+UC4 ..> UC3 : <<include>>
+UC5 ..> UC3 : <<include>>
+UC5 ..> UC2 : <<include>>
+UC6 ..> UC3 : <<include>>
+
+' Relacja extend
+UC8 ..> UC7 : <<extend>>
+
+' Integracja z systemami zewnętrznymi (w dół-prawo, brak przecięć)
+UC1 -down-> DataAPI
+UC6 -down-> ModelHub
+
+@enduml
