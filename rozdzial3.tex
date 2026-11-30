@@ -1,22 +1,137 @@
-\chapter{ZASTOSOWANIA}
+\chapter{Struktura klas: diagram klas i diagram pakietów}
 
 {\markboth{}{}
 \setlength{\parskip}{1.2ex plus 0.5ex minus 0.2ex}
 \baselineskip 0.6cm
 
-W tej części pracy omówimy wybrane zastosowania funkcji grupowania w różnych dziedzinach naukowych i inżynieryjno-technicznych.
+%% =========================================================
+%%  3.1 Analiza tekstu i lista kandydatów na klasy
+%% =========================================================
+\section{Analiza tekstu i lista kandydatów na klasy (Zadanie 3.1)}
 
-Wprowadzimy przy tym pojęcie współgrające z pojęciem funkcji grupowania a mianowicie funkcję ignorancji (ignorance function).
+Na podstawie wymagań i scenariuszy ze spotkania 2 wypisano główne rzeczowniki i czasowniki. Wybrano z nich 8 klas systemu, a pojęcia zbyt ogólne, czynności, aktorów i pojedyncze parametry odrzucono (Tabela 3.1).
 
+\vspace{0.2cm}
+\noindent\begin{minipage}{\textwidth}
+\noindent\textbf{Tabela 3.1. Lista kandydatów na klasy wraz z decyzją}
 
-\begin{deff}[por. \cite{Jurio}]
-    Funkcją ignorancji nazywamy dwuargumentowe odwzorowanie  $G_{I}:[0,1]^{2}\to[0,1]$ spełniające następujące warunki \newline $(G_{I}1)$ $G_{I}(x,y)=G_{I}(y,x)$ dla wszystkich $x,y\in[0,1]$. \newline $(G_{I}2)$ $G_{I}(x,y)=0$ wtedy i tylko wtedy, gdy $x=1$ lub $y=1$. \newline $(G_{I}3)$ Jeżeli $x=0.5$ i $y=0.5$, to $G_{I}(x,y)=1$. \newline $(G_{I}4)$ $G_{I}$ jest malejąca w $[0,0.5]^{2}$. \newline $(G_{I}5)$ $G_{I}$ jest rosnąca w $[0,0.5]^{2}$.  \newline Zauważmy, że w tej definicji ciągłość nie jest z góry narzucona. 
-\end{deff}
+\vspace{0.15cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{3.4cm}|p{2.0cm}|p{8.6cm}|}
+\hline
+\textbf{Kandydat} & \textbf{Decyzja} & \textbf{Powód decyzji} \\ \hline
+\textbf{KorpusDanych} & Zaakceptowano & Przechowuje zbiór min. 10 szeregów i tworzy plik \texttt{manifest.json} (UC1). \\ \hline
+\textbf{SzeregCzasowy} & Zaakceptowano & Trzyma dane jednego szeregu, flagi świąt i dzieli dane na okna (UC1--UC3). \\ \hline
+\textbf{OknoWalkForward} & Zaakceptowano & Przechowuje jeden podział na zbiór uczący i testowy bez wycieku przyszłości (UC3). \\ \hline
+\textbf{ModelPrognostyczny} & Zaakceptowano & Wspólna klasa bazowa (abstrakcyjna) dla wszystkich trzech rodzin modeli. \\ \hline
+\textbf{ModelBazowy} & Zaakceptowano & Liczy proste prognozy bazowe: naiwną i sezonową (UC4). \\ \hline
+\textbf{ModelKlasyczny} & Zaakceptowano & Trenuje i prognozuje modelami SARIMA, LightGBM oraz awaryjnie ETS (UC5). \\ \hline
+\textbf{ModelFoundation} & Zaakceptowano & Pobiera wagi z HuggingFace i robi prognozy zero-shot Chronos/TimesFM (UC6). \\ \hline
+\textbf{RaportEwaluacji} & Zaakceptowano & Liczy błędy (MASE, MAE, RMSE), czas działania i test Diebolda-Mariano (UC7, UC8). \\ \hline
+System & Odrzucono & Zbyt ogólna nazwa --- oznacza cały program. \\ \hline
+Dane / Zbiór danych & Odrzucono & Zbyt ogólne określenie; zastąpione przez \texttt{KorpusDanych} i \texttt{SzeregCzasowy}. \\ \hline
+Badacz, API, HuggingFace & Odrzucono & Zewnętrzni aktorzy systemu, nie są klasami w środku programu. \\ \hline
+Prognozowanie / Trening & Odrzucono & Nazwy czynności zamiast obiektów; trafiły jako metody do klas modeli. \\ \hline
+Horyzont, Seed, P-wartość & Odrzucono & Pojedyncze liczby i ustawienia, więc są tylko atrybutami innych klas. \\ \hline
+Kalendarz świąt PL & Odrzucono & W prostym modelu wystarczy jako atrybut i metoda w klasie \texttt{SzeregCzasowy}. \\ \hline
+\end{tabular}
+\end{center}
+\end{minipage}
 
+%% =========================================================
+%%  3.2 Diagram klas
+%% =========================================================
+\vspace{0.4cm}
+\section{Diagram klas (Zadanie 3.2)}
+
+Rysunek~\ref{fig:class_diagram} pokazuje diagram 8 klas o nazwach w liczbie pojedynczej. Klasy mają atrybuty z typami, widoczność (\texttt{-}, \texttt{\#}, \texttt{+}) oraz główne operacje ze scenariuszy (bez prostych metod \texttt{get}/\texttt{set}). Zastosowano krotności przy asocjacjach, agregację, kompozycję, zależność i dziedziczenie po \texttt{ModelPrognostyczny}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{diagram_klas.png}
+\caption{Diagram klas systemu benchmarku szeregów czasowych}
+\label{fig:class_diagram}
+\end{figure}
+
+%% =========================================================
+%%  3.3 Opis relacji między klasami
+%% =========================================================
+\vspace{0.4cm}
+\section{Opis relacji między klasami (Zadanie 3.3)}
+
+Tabela 3.2 opisuje wszystkie połączenia między klasami z diagramu wraz z krotnościami i prostym uzasadnieniem.
+
+\vspace{0.2cm}
+\noindent\begin{minipage}{\textwidth}
+\noindent\textbf{Tabela 3.2. Opis relacji na diagramie klas}
+
+\vspace{0.15cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{4.0cm}|p{2.2cm}|p{1.5cm}|p{6.1cm}|}
+\hline
+\textbf{Relacja (klasy)} & \textbf{Typ relacji} & \textbf{Krotność} & \textbf{Dlaczego wybrano tę relację} \\ \hline
+\texttt{KorpusDanych} -- \texttt{SzeregCzasowy} & Agregacja & \texttt{1} do \texttt{10..*} & Korpus zbiera min. 10 szeregów, ale pojedynczy szereg może istnieć osobno (np. w innym badaniu). \\ \hline
+\texttt{SzeregCzasowy} -- \texttt{OknoWalkForward} & Kompozycja & \texttt{1} do \texttt{4..*} & Okno jest wycinkiem konkretnego szeregu; gdy usuniemy szereg, jego okna też przestają istnieć. \\ \hline
+\texttt{ModelPrognostyczny} -- \texttt{ModelBazowy} / \texttt{Klasyczny} / \texttt{Foundation} & Uogólnienie & -- & Każdy z tych trzech modeli jest rodzajem \texttt{ModelPrognostyczny} i ma wspólne pola oraz metodę \texttt{prognozuj()}. \\ \hline
+\texttt{ModelPrognostyczny} -- \texttt{OknoWalkForward} & Asocjacja & \texttt{1..*} do \texttt{4..*} & Każdy model robi prognozy na co najmniej 4 oknach, a na jednym oknie działa wiele modeli. \\ \hline
+\texttt{ModelKlasyczny} ..$>$ \texttt{SzeregCzasowy} & Zależność & -- & Model klasyczny (np. LightGBM) korzysta podczas treningu z flag świąt zapisanych w szeregu. \\ \hline
+\texttt{RaportEwaluacji} -- \texttt{ModelPrognostyczny} & Asocjacja & \texttt{1} do \texttt{1..*} & Raport zbiera wyniki jednego lub wielu porównywanych modeli. \\ \hline
+\texttt{RaportEwaluacji} -- \texttt{SzeregCzasowy} & Asocjacja & \texttt{1} do \texttt{1..*} & Raport podsumowuje błędy (MASE, MAE, RMSE) i test DM dla ocenianych szeregów. \\ \hline
+\end{tabular}
+\end{center}
+\end{minipage}
+
+%% =========================================================
+%%  3.4 Diagram pakietów
+%% =========================================================
+\vspace{0.4cm}
+\section{Diagram pakietów (Zadanie 3.4)}
+
+Klasy pogrupowano w 4 pakiety: \texttt{dane}, \texttt{modele}, \texttt{ewaluacja} oraz \texttt{aplikacja} (uruchamianie i ustawienia eksperymentu). Zależności na rysunku~\ref{fig:package_diagram} idą tylko w jedną stronę (od warstwy sterującej w dół do danych), więc nie tworzą cykli.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{diagram_pakietow.png}
+\caption{Diagram pakietów systemu benchmarku szeregów czasowych}
+\label{fig:package_diagram}
+\end{figure}
+\clearpage
+
+%% =========================================================
+%%  3.5 Pokrycie funkcjonalności (praca własna)
+%% =========================================================
+\section{Pokrycie funkcjonalności (Zadanie 3.5)}
+
+Tabela 3.3 pokazuje, które klasy odpowiadają za kolejne przypadki użycia ze spotkania 2 (UC1--UC8). Każdy przypadek użycia ma przypisaną przynajmniej jedną klasę i każda klasa bierze udział w działaniu systemu.
+
+\vspace{0.2cm}
+\noindent\begin{minipage}{\textwidth}
+\noindent\textbf{Tabela 3.3. Pokrycie przypadków użycia (UC1--UC8) przez klasy}
+
+\vspace{0.15cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|p{4.6cm}|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Klasa} & \textbf{UC1} & \textbf{UC2} & \textbf{UC3} & \textbf{UC4} & \textbf{UC5} & \textbf{UC6} & \textbf{UC7} & \textbf{UC8} \\ \hline
+\texttt{KorpusDanych}        & X &   &   &   &   &   &   &   \\ \hline
+\texttt{SzeregCzasowy}       & X & X & X &   &   &   &   &   \\ \hline
+\texttt{OknoWalkForward}     &   &   & X & X & X & X &   &   \\ \hline
+\texttt{ModelPrognostyczny}  &   &   &   & X & X & X &   &   \\ \hline
+\texttt{ModelBazowy}         &   &   &   & X &   &   &   &   \\ \hline
+\texttt{ModelKlasyczny}      &   & X &   &   & X &   &   &   \\ \hline
+\texttt{ModelFoundation}     &   &   &   &   &   & X &   &   \\ \hline
+\texttt{RaportEwaluacji}     &   &   &   &   &   &   & X & X \\ \hline
+\end{tabular}
+\end{center}
+\end{minipage}
 
 }
-
-
-
-
-

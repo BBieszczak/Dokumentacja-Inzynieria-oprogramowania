@@ -1,0 +1,58 @@
+@startuml
+!theme plain
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI", "Helvetica", Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.2
+skinparam ranksep 50
+skinparam nodesep 20
+hide members
+hide circle
+
+skinparam package {
+  BackgroundColor #FAFAFA
+  BorderColor #64748B
+  BorderThickness 1.2
+  FontStyle bold
+  FontColor #0F172A
+}
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0284C7
+  BorderThickness 1.2
+  FontColor #0F172A
+}
+
+package "aplikacja" as app {
+  note "Orkiestracja benchmarku\ni konfiguracja eksperymentu" as N1
+}
+
+package "ewaluacja" as eval {
+  class RaportEwaluacji
+}
+
+package "modele" as models {
+  abstract class ModelPrognostyczny
+  class ModelBazowy
+  class ModelKlasyczny
+  class ModelFoundation
+}
+
+package "dane" as data {
+  class KorpusDanych
+  class SzeregCzasowy
+  class OknoWalkForward
+}
+
+app ..> eval
+app ..> models
+app ..> data
+eval ..> models
+eval ..> data
+models ..> data
+
+@enduml

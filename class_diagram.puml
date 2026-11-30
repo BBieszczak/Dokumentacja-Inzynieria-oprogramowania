@@ -1,0 +1,93 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI", "Helvetica", Arial
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.2
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0284C7
+  BorderThickness 1.3
+  HeaderBackgroundColor #F8FAFC
+  FontColor #0F172A
+  AttributeFontColor #334155
+}
+
+class KorpusDanych {
+  - nazwa : String
+  - zrodlaApi : List<String>
+  - sciezkaManifestu : String
+  + zaladujSzeregi() : void
+  + generujManifest() : File
+}
+
+class SzeregCzasowy {
+  - id : String
+  - zrodlo : String
+  - wartosci : Series<float>
+  - cechySwiat : DataFrame
+  + dolaczCechySwiatPL() : void
+  + podzielWalkForward(okna : int) : List<OknoWalkForward>
+}
+
+class OknoWalkForward {
+  - numer : int
+  - zbiorUczacy : Series<float>
+  - zbiorTestowy : Series<float>
+  + sprawdzBrakWycieku() : boolean
+}
+
+abstract class ModelPrognostyczny {
+  # nazwa : String
+  # horyzont : int
+  # seed : int
+  + {abstract} prognozuj(okno : OknoWalkForward) : List<float>
+}
+
+class ModelBazowy {
+  - strategia : String
+  + prognozuj(okno : OknoWalkForward) : List<float>
+}
+
+class ModelKlasyczny {
+  - algorytm : String
+  - uzyjCechSwiat : boolean
+  + trenuj(okno : OknoWalkForward) : void
+  + prognozuj(okno : OknoWalkForward) : List<float>
+}
+
+class ModelFoundation {
+  - identyfikatorHF : String
+  - urzadzenie : String
+  + zaladujWagiZeroShot() : void
+  + prognozuj(okno : OknoWalkForward) : List<float>
+}
+
+class RaportEwaluacji {
+  - metryki : Dict<String, float>
+  - czasInferencjiSek : float
+  - pWartosciDM : Matrix<float>
+  + obliczMetryki(prognoza : List<float>, rzeczywiste : Series<float>) : void
+  + testDieboldaMariano(p1 : List<float>, p2 : List<float>, holm : boolean) : float
+}
+
+' Relacje strukturalne danych
+KorpusDanych "1" o-- "10..*" SzeregCzasowy : zawiera
+SzeregCzasowy "1" *-- "4..*" OknoWalkForward : dzieli się na
+
+' Dziedziczenie modeli
+ModelPrognostyczny <|-- ModelBazowy
+ModelPrognostyczny <|-- ModelKlasyczny
+ModelPrognostyczny <|-- ModelFoundation
+
+' Asocjacje i zależności
+ModelPrognostyczny "1..*" --> "4..*" OknoWalkForward : prognozuje na
+ModelKlasyczny ..> SzeregCzasowy : pobiera cechy świąt
+RaportEwaluacji "1" --> "1..*" ModelPrognostyczny : ocenia
+RaportEwaluacji "1" --> "1..*" SzeregCzasowy : podsumowuje
+
+@enduml

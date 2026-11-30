@@ -1,11 +1,198 @@
-\chapter{FUNKCJE GRUPOWANIA}
+\chapter{Wymagania i diagram przypadków użycia}
 
 {\markboth{}{}
 \setlength{\parskip}{1.2ex plus 0.5ex minus 0.2ex}
 \baselineskip 0.6cm
 
+%% =========================================================
+%%  2.1 Lista wymagań (min. 8 FR, min. 4 NFR)
+%% =========================================================
+\section{Specyfikacja wymagań (Zadanie 2.1)}
 
+\noindent\textbf{Tabela 1. Wymagania funkcjonalne (FR)}
 
-    
+\vspace{0.2cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|p{5.7cm}|c|p{5.7cm}|}
+\hline
+\textbf{ID} & \textbf{Opis wymagania} & \textbf{Priorytet} & \textbf{Kryterium akceptacji} \\ \hline
+FR-01 & Załadowanie korpusu min. 10 polskich szeregów czasowych & Must & Zbiór min. 10 szeregów (min. 2 lata historii) z plikiem manifestu. \\ \hline
+FR-02 & Generowanie cech kalendarza polskich świąt & Must & Wyznaczone flagi dni ustawowo wolnych od pracy w Polsce. \\ \hline
+FR-03 & Podział szeregów wg protokołu walk-forward & Must & Min. 4 okna testowe bez wycieku danych z przyszłości. \\ \hline
+FR-04 & Wyznaczanie prognoz bazowych (naiwny, sezonowy) & Must & Prognozy na horyzonty 1, 7 i 30 kroków z ostatniej wartości/tygodnia. \\ \hline
+FR-05 & Trening i prognozowanie modeli klasycznych (SARIMA, LGBM) & Must & Modele dopasowują się na oknach uczących i zwracają prognozy testowe. \\ \hline
+FR-06 & Predykcja zero-shot modeli foundation (Chronos, TimesFM) & Must & Prognozy na oknach testowych bez douczania wag modeli. \\ \hline
+FR-07 & Obliczenie metryk jakości (MASE, MAE, RMSE) oraz czasu & Must & Zestawienie metryk błędu oraz czasu inferencji dla każdego modelu. \\ \hline
+FR-08 & Test istotności statystycznej Diebolda-Mariano & Should & P-wartości testu DM dla par modeli per szereg oraz z korektą Holma. \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{0.4cm}
+\noindent\textbf{Tabela 2. Wymagania niefunkcjonalne (NFR)}
+
+\vspace{0.2cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|p{2.2cm}|p{4.8cm}|c|p{4.8cm}|}
+\hline
+\textbf{ID} & \textbf{Kategoria} & \textbf{Opis wymagania} & \textbf{Priorytet} & \textbf{Kryterium akceptacji} \\ \hline
+NFR-01 & Wydajność & Budżet czasowy obliczeń walk-forward & Should & Całość eksperymentu kończy się w czasie poniżej 40 h. \\ \hline
+NFR-02 & Niezawodność & Pełna powtarzalność eksperymentów & Must & Ustalony seed losowości oraz zamrożone wersje bibliotek. \\ \hline
+NFR-03 & Przenośność & Realizacja na otwartoźródłowym stosie Python & Must & Wykorzystanie bibliotek open-source; koszt danych 0 zł. \\ \hline
+NFR-04 & Bezpieczeństwo & Przetwarzanie danych zgodne z RODO & Must & Brak danych osobowych; wyłącznie publiczne dane domenowe. \\ \hline
+\end{tabular}
+\end{center}
+
+%% =========================================================
+%%  2.2 Aktorzy (min. 3, w tym system zewnętrzny)
+%% =========================================================
+\vspace{0.4cm}
+\section{Aktorzy systemu (Zadanie 2.2)}
+
+\noindent\textbf{Tabela 3. Wykaz aktorów systemu}
+
+\vspace{0.2cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{3.2cm}|p{2.3cm}|p{8.2cm}|}
+\hline
+\textbf{Aktor} & \textbf{Typ aktora} & \textbf{Rola w systemie} \\ \hline
+\textbf{Badacz / Analityk} & Główny (człowiek) & Inicjuje pobieranie danych, konfiguruje eksperyment, trenuje modele i analizuje wyniki. \\ \hline
+\textbf{API Danych (PSE, NBP)} & Wspierający (system zewn.) & Publiczne serwisy dostarczające surowe szeregi czasowe (ceny energii, kursy walut). \\ \hline
+\textbf{Repozytorium Modeli (HuggingFace)} & Wspierający (system zewn.) & Zewnętrzny rejestr dostarczający wagi modeli foundation do wnioskowania zero-shot. \\ \hline
+\end{tabular}
+\end{center}
+
+%% =========================================================
+%%  2.3 Diagram przypadków użycia (min. 8 UC, include, extend)
+%% =========================================================
+\vspace{0.4cm}
+\section{Diagram przypadków użycia (Zadanie 2.3)}
+
+Diagram na rysunku~\ref{fig:use_case} przedstawia 8 przypadków użycia systemu. Badacz inicjuje przypadki główne (UC1, UC4, UC5, UC6, UC7). Modele prognostyczne (UC4--UC6) bezwzględnie wymuszają podział danych walk-forward ($\ll$include$\gg$ UC3), a model klasyczny wymaga cech kalendarza ($\ll$include$\gg$ UC2). Analiza statystyczna testem Diebolda-Mariano (UC8) rozszerza podstawowe wyznaczanie metryk ($\ll$extend$\gg$ UC7). Systemy zewnętrzne (API Danych, HuggingFace) obsługują odpowiednio pobieranie danych (UC1) i wag modeli (UC6).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{diagram_uc.png}
+\caption{Diagram przypadków użycia systemu benchmarku szeregów czasowych}
+\label{fig:use_case}
+\end{figure}
+
+%% =========================================================
+%%  2.4 Scenariusze przypadków użycia (min. 3 z alternatywami)
+%% =========================================================
+\vspace{0.4cm}
+\section{Scenariusze przypadków użycia (Zadanie 2.4)}
+
+Poniżej przedstawiono scenariusze trzech kluczowych przypadków użycia systemu.
+
+\vspace{0.2cm}
+\noindent\textbf{Tabela 4. Scenariusz przypadku użycia UC1}
+
+\vspace{0.1cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|p{3.2cm}|p{11.0cm}|}
+\hline
+\textbf{Pole} & \textbf{Opis} \\ \hline
+\textbf{Przypadek użycia} & UC1: Załaduj korpus i wygeneruj manifest danych \\ \hline
+\textbf{Aktorzy} & Badacz (główny), API Danych PSE/NBP (wspierający) \\ \hline
+\textbf{Warunek początkowy} & Zdefiniowane źródła danych lub pliki lokalne w repozytorium. \\ \hline
+\textbf{Scenariusz główny} & 1. Badacz uruchamia skrypt pobierania korpusu danych. \newline
+2. System pobiera min. 10 szeregów z zewnętrznych API. \newline
+3. System weryfikuje długość historii ($\ge 2$ lata) oraz brak danych osobowych. \newline
+4. System zapisuje ustandaryzowane pliki oraz generuje \texttt{manifest.json}. \\ \hline
+\textbf{Scenariusz alternatywny} & 2a. Błąd połączenia z API: system ładuje ostatnią kopię lokalną i odnotowuje ostrzeżenie w logu. \\ \hline
+\textbf{Warunek końcowy} & Korpus 10 szeregów wraz z manifestem jest gotowy do ewaluacji. \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\noindent\textbf{Tabela 5. Scenariusz przypadku użycia UC5}
+
+\vspace{0.1cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|p{3.2cm}|p{11.0cm}|}
+\hline
+\textbf{Pole} & \textbf{Opis} \\ \hline
+\textbf{Przypadek użycia} & UC5: Trenuj i prognozuj modelami klasycznymi (SARIMA, LightGBM) \\ \hline
+\textbf{Aktorzy} & Badacz (główny) \\ \hline
+\textbf{Warunek początkowy} & Korpus danych jest załadowany; ziarno losowości (seed) jest ustalone. \\ \hline
+\textbf{Scenariusz główny} & 1. Badacz uruchamia ewaluację modeli klasycznych dla danego horyzontu (1, 7 lub 30). \newline
+2. System dzieli szeregi na min. 4 okna walk-forward (UC3). \newline
+3. System dołącza cechy kalendarzowe polskich świąt (UC2). \newline
+4. System dopasowuje modele SARIMA i LightGBM na oknach treningowych. \newline
+5. System zapisuje prognozy testowe oraz zmierzony czas obliczeń. \\ \hline
+\textbf{Scenariusz alternatywny} & 4a. Brak zbieżności SARIMA: system przełącza się na model awaryjny ETS na danym oknie. \\ \hline
+\textbf{Warunek końcowy} & Wektory prognoz modeli klasycznych są zapisane w strukturze wyników. \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\noindent\textbf{Tabela 6. Scenariusz przypadku użycia UC6}
+
+\vspace{0.1cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|p{3.2cm}|p{11.0cm}|}
+\hline
+\textbf{Pole} & \textbf{Opis} \\ \hline
+\textbf{Przypadek użycia} & UC6: Wyznacz prognozy zero-shot modelami foundation \\ \hline
+\textbf{Aktorzy} & Badacz (główny), Repozytorium Modeli HuggingFace (wspierający) \\ \hline
+\textbf{Warunek początkowy} & Korpus danych jest dostępny; środowisko GPU/CPU skonfigurowane. \\ \hline
+\textbf{Scenariusz główny} & 1. Badacz uruchamia inferencję zero-shot. \newline
+2. System wczytuje wagi modeli Chronos i TimesFM z repozytorium HuggingFace. \newline
+3. System przekazuje okna historyczne wg protokołu walk-forward (UC3). \newline
+4. Modele generują prognozy bez jakiegokolwiek douczania wag. \newline
+5. System zapisuje predykcje oraz czas wnioskowania. \\ \hline
+\textbf{Scenariusz alternatywny} & 2a. Przepełnienie VRAM GPU: system przełącza wnioskowanie na CPU lub lżejszy model Chronos-Bolt. \\ \hline
+\textbf{Warunek końcowy} & Prognozy zero-shot modeli foundation są zapisane do pliku wynikowego. \\ \hline
+\end{tabular}
+\end{center}
+
+%% =========================================================
+%%  2.5 Macierz śledzenia (FR - UC)
+%% =========================================================
+\vspace{0.4cm}
+\section{Macierz śledzenia wymagań (Zadanie 2.5)}
+
+Tabela~\ref{tab:traceability} przedstawia macierz śledzenia potwierdzającą pokrycie każdego wymagania funkcjonalnego (FR-01--FR-08) przez przypadki użycia (UC1--UC8).
+
+\vspace{0.2cm}
+\begin{table}[htbp]
+\centering
+\caption{Macierz śledzenia wymagań funkcjonalnych (FR -- UC)}
+\label{tab:traceability}
+\vspace{0.2cm}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|p{4.8cm}|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Wymaganie funkcjonalne} & \textbf{UC1} & \textbf{UC2} & \textbf{UC3} & \textbf{UC4} & \textbf{UC5} & \textbf{UC6} & \textbf{UC7} & \textbf{UC8} \\ \hline
+FR-01: Załadowanie korpusu 10 szeregów     & X &   &   &   &   &   &   &   \\ \hline
+FR-02: Cechy kalendarza świąt PL          &   & X &   &   & X &   &   &   \\ \hline
+FR-03: Podział walk-forward               &   &   & X & X & X & X &   &   \\ \hline
+FR-04: Prognozy bazowe (naiwne)           &   &   &   & X &   &   &   &   \\ \hline
+FR-05: Modele klasyczne (SARIMA, LGBM)    &   &   &   &   & X &   &   &   \\ \hline
+FR-06: Modele foundation zero-shot        &   &   &   &   &   & X &   &   \\ \hline
+FR-07: Metryki błędów (MASE, MAE, RMSE)   &   &   &   &   &   &   & X &   \\ \hline
+FR-08: Test istotności Diebolda-Mariano   &   &   &   &   &   &   &   & X \\ \hline
+\end{tabular}
+\end{table}
+
 }
-
