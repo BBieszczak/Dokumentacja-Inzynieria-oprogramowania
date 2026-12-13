@@ -1,0 +1,72 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI", "Helvetica", Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.2
+skinparam sequenceLifeLineBorderColor #64748B
+skinparam sequenceGroupBorderColor #475569
+skinparam sequenceGroupBackgroundColor #F8FAFC
+skinparam sequenceParticipant {
+  BackgroundColor #FFFFFF
+  BorderColor #0284C7
+  BorderThickness 1.3
+  FontColor #0F172A
+}
+skinparam sequenceActor {
+  BackgroundColor #F8FAFC
+  BorderColor #0F172A
+  BorderThickness 1.4
+}
+hide footbox
+
+actor "Badacz" as User
+participant "Orkiestrator\nBenchmarku" as Orch
+participant "ModelFoundation" as Found
+participant "Repozytorium\nHuggingFace" as HF
+participant "RaportEwaluacji" as Eval
+
+User -> Orch : uruchomEwaluacjeZeroShot(horyzont)
+activate Orch
+
+Orch -> Found : zaladujWagiZeroShot()
+activate Found
+
+alt wystarczająca pamięć VRAM GPU
+  Found -> HF : pobierzWagiModelu()
+  activate HF
+  HF --> Found : wagi Chronos / TimesFM (GPU)
+  deactivate HF
+else brak pamięci VRAM (scenariusz alternatywny 2a)
+  Found -> HF : pobierzWagiModelu()
+  activate HF
+  HF --> Found : lżejsze wagi Chronos-Bolt (CPU)
+  deactivate HF
+end
+Found --> Orch : model gotowy do predykcji
+deactivate Found
+
+loop dla każdego z min. 4 okien OknoWalkForward
+  Orch -> Found : prognozuj(okno)
+  activate Found
+  Found --> Orch : wektor prognozy
+  deactivate Found
+end
+
+Orch -> Eval : obliczMetryki(prognoza, rzeczywiste)
+activate Eval
+
+opt włączone porównanie statystyczne par modeli (UC8)
+  Orch -> Eval : testDieboldaMariano(p1, p2, true)
+  Eval --> Orch : p-wartości z poprawką Holma
+end
+
+Eval --> Orch : tabela MASE, MAE, RMSE i czas
+deactivate Eval
+
+Orch --> User : raport końcowy ewaluacji
+deactivate Orch
+
+@enduml

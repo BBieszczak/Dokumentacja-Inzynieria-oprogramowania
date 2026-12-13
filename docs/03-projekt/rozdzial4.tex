@@ -1,0 +1,136 @@
+\chapter{Diagram komponentów i diagram sekwencji}
+
+{\markboth{}{}
+\setlength{\parskip}{1.2ex plus 0.5ex minus 0.2ex}
+\baselineskip 0.6cm
+
+%% =========================================================
+%%  4.1 Wyodrębnienie komponentów
+%% =========================================================
+\section{Wyodrębnienie komponentów (Zadanie 4.1)}
+
+Na podstawie podziału na pakiety i klas z poprzedniego rozdziału wydzielono 4 główne komponenty wewnętrzne systemu. Każdy z nich ukrywa swoje klasy za czytelnym interfejsem i odpowiada za osobny etap pracy benchmarku (Tabela 4.1).
+
+\vspace{0.2cm}
+\noindent\begin{minipage}{\textwidth}
+\noindent\textbf{Tabela 4.1. Komponenty systemu, interfejsy i uzasadnienie podziału}
+
+\vspace{0.15cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{3.0cm}|p{3.3cm}|p{7.7cm}|}
+\hline
+\textbf{Komponent} & \textbf{Interfejsy} & \textbf{Odpowiedzialność i uzasadnienie podziału} \\ \hline
+\textbf{Orkiestrator Benchmarku} & Dostarcza: \texttt{IBenchmarkCLI} \newline Wymaga: \texttt{IKorpusDanych}, \texttt{IPrognozowanie}, \texttt{IEwaluacja} & Steruje kolejnością kroków eksperymentu i pilnuje stałego ziarna losowości (\texttt{seed}). Oddziela uruchamianie badania od samych obliczeń, co ułatwia powtarzanie testów (NFR-02). \\ \hline
+\textbf{Moduł Danych i Walidacji} & Dostarcza: \texttt{IKorpusDanych} \newline Wymaga: \texttt{IZewnetrzneAPI} & Pobiera szeregi (klasy \texttt{KorpusDanych}, \texttt{SzeregCzasowy}), oznacza polskie święta i tworzy okna \texttt{OknoWalkForward}. Wydzielenie go gwarantuje, że wszystkie modele dostają dokładnie te same podziały danych bez wycieku przyszłości. \\ \hline
+\textbf{Silnik Modeli Prognostycznych} & Dostarcza: \texttt{IPrognozowanie} \newline Wymaga: \texttt{IKorpusDanych}, \texttt{IRepozytoriumWag} & Grupuje klasy \texttt{ModelBazowy}, \texttt{ModelKlasyczny} i \texttt{ModelFoundation} za jednym wspólnym interfejsem. Pozwala łatwo dodawać kolejne modele oraz przełączać wnioskowanie zero-shot między GPU a CPU. \\ \hline
+\textbf{Moduł Ewaluacji i Statystyki} & Dostarcza: \texttt{IEwaluacja} \newline Wymaga: \texttt{IKorpusDanych} & Realizuje klasę \texttt{RaportEwaluacji}: liczy błędy MASE, MAE, RMSE, mierzy czas i wykonuje test Diebolda-Mariano. Osobny komponent zapewnia ocenę każdego modelu według identycznych reguł. \\ \hline
+\end{tabular}
+\end{center}
+\end{minipage}
+
+%% =========================================================
+%%  4.2 Diagram komponentów
+%% =========================================================
+\vspace{0.4cm}
+\section{Diagram komponentów (Zadanie 4.2)}
+
+Rysunek~\ref{fig:component_diagram} przedstawia architekturę systemu w notacji UML (interfejsy dostarczane typu ,,lizak'' oraz wymagane typu ,,gniazdo''). Zaznaczono także lokalny magazyn plików (\texttt{CSV / manifest.json}) oraz dwa komponenty zewnętrzne: \texttt{API Danych (PSE, NBP)} i \texttt{Repozytorium HuggingFace}. Wszystkie zależności biegną jednokierunkowo od warstwy sterującej w dół, bez cykli.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{diagram_komponentow.png}
+\caption{Diagram komponentów systemu benchmarku szeregów czasowych}
+\label{fig:component_diagram}
+\end{figure}
+\clearpage
+
+%% =========================================================
+%%  4.3 Wybór scenariuszy
+%% =========================================================
+\section{Wybór scenariuszy do analizy (Zadanie 4.3)}
+
+Do dokładniejszego rozpisania w postaci diagramów sekwencji wybrano dwa najważniejsze przebiegi z wykazu funkcjonalności ze spotkania 1 (Tabela 4.2). Pominięto proste wywołania modeli bazowych, ponieważ ich przebieg jest niemal identyczny jak dla pozostałych modeli.
+
+\vspace{0.2cm}
+\noindent\begin{minipage}{\textwidth}
+\noindent\textbf{Tabela 4.2. Wybrane scenariusze i powód ich wyboru}
+
+\vspace{0.15cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{4.0cm}|p{2.2cm}|p{7.8cm}|}
+\hline
+\textbf{Scenariusz} & \textbf{Powiązanie} & \textbf{Uzasadnienie wyboru (złożoność, ryzyko, znaczenie)} \\ \hline
+\textbf{1. Przygotowanie korpusu i podział walk-forward} (scenariusz główny) & F1--F3 \newline (UC1--UC3) & Fundamentalny krok dla użytkownika --- błąd na tym etapie (np. wyciek danych z przyszłości przy dzieleniu okien) unieważnia wyniki całego benchmarku. Łączy komunikację z zewnętrznym API oraz walidację kilku klas danych. \\ \hline
+\textbf{2. Prognozowanie zero-shot i ocena statystyczna} (z fragmentami \texttt{alt}, \texttt{loop}, \texttt{opt}) & F6--F8 \newline (UC6--UC8) & Najbardziej złożony i ryzykowny technicznie proces: pobiera duże wagi z HuggingFace, musi obsłużyć brak pamięci VRAM na karcie GPU, powtarza predykcję w pętli po oknach i opcjonalnie liczy test Diebolda-Mariano. \\ \hline
+\end{tabular}
+\end{center}
+\end{minipage}
+
+%% =========================================================
+%%  4.4 Diagramy sekwencji
+%% =========================================================
+\vspace{0.4cm}
+\section{Diagramy sekwencji (Zadanie 4.4)}
+
+Pierwszy diagram (Rysunek~\ref{fig:seq_1}) pokazuje główny przebieg przygotowania danych: od wywołania przez badacza, przez pobranie szeregów z API PSE/NBP i zapis \texttt{manifest.json}, po dodanie flag polskich świąt i sprawdzenie braku wycieku danych w oknach walk-forward.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{diagram_sekwencji_1.png}
+\caption{Diagram sekwencji dla scenariusza głównego: pobranie korpusu i podział walk-forward}
+\label{fig:seq_1}
+\end{figure}
+
+Drugi diagram (Rysunek~\ref{fig:seq_2}) przedstawia wnioskowanie zero-shot i ocenę wyników z użyciem trzech fragmentów złożonych: \texttt{alt} (przełączenie na lżejszy model \texttt{Chronos-Bolt} i CPU przy braku pamięci VRAM), \texttt{loop} (kolejne okna \texttt{OknoWalkForward}) oraz \texttt{opt} (opcjonalny test Diebolda-Mariano z poprawką Holma dla pary modeli).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{diagram_sekwencji_2.png}
+\caption{Diagram sekwencji z fragmentami \texttt{alt}, \texttt{loop} i \texttt{opt}: predykcja zero-shot i ewaluacja}
+\label{fig:seq_2}
+\end{figure}
+\clearpage
+
+%% =========================================================
+%%  4.5 Weryfikacja spójności
+%% =========================================================
+\section{Weryfikacja spójności (Zadanie 4.5)}
+
+Tabela 4.3 zestawia komunikaty użyte na obu diagramach sekwencji z operacjami klas z rozdziału 3 oraz interfejsami z diagramu komponentów. Każdy komunikat ma swoje pokrycie w modelu, dlatego nie było potrzeby dopisywania brakujących klas.
+
+\vspace{0.2cm}
+\noindent\begin{minipage}{\textwidth}
+\noindent\textbf{Tabela 4.3. Spójność komunikatów z diagramem klas i diagramem komponentów}
+
+\vspace{0.15cm}
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.3cm}|p{1.6cm}|p{7.1cm}|}
+\hline
+\textbf{Komunikat na diagramie sekwencji} & \textbf{Diagram} & \textbf{Odpowiadająca operacja klasy / interfejs komponentu} \\ \hline
+\texttt{uruchomPrzygotowanieDanych()} & Rys.~\ref{fig:seq_1} & Interfejs \texttt{IBenchmarkCLI} (\texttt{Orkiestrator Benchmarku}) \\ \hline
+\texttt{zaladujSzeregi()} & Rys.~\ref{fig:seq_1} & \texttt{KorpusDanych::zaladujSzeregi()} / interfejs \texttt{IKorpusDanych} \\ \hline
+\texttt{pobierzSzeregiAPI()} & Rys.~\ref{fig:seq_1} & Interfejs \texttt{IZewnetrzneAPI} (\texttt{API Danych PSE, NBP}) \\ \hline
+\texttt{generujManifest()} & Rys.~\ref{fig:seq_1} & \texttt{KorpusDanych::generujManifest()} \\ \hline
+\texttt{dolaczCechySwiatPL()} & Rys.~\ref{fig:seq_1} & \texttt{SzeregCzasowy::dolaczCechySwiatPL()} \\ \hline
+\texttt{podzielWalkForward(4)} & Rys.~\ref{fig:seq_1} & \texttt{SzeregCzasowy::podzielWalkForward(okna)} \\ \hline
+\texttt{sprawdzBrakWycieku()} & Rys.~\ref{fig:seq_1} & \texttt{OknoWalkForward::sprawdzBrakWycieku()} \\ \hline
+\texttt{uruchomEwaluacjeZeroShot(horyzont)} & Rys.~\ref{fig:seq_2} & Interfejs \texttt{IBenchmarkCLI} (\texttt{Orkiestrator Benchmarku}) \\ \hline
+\texttt{zaladujWagiZeroShot()} & Rys.~\ref{fig:seq_2} & \texttt{ModelFoundation::zaladujWagiZeroShot()} / \texttt{IPrognozowanie} \\ \hline
+\texttt{pobierzWagiModelu()} & Rys.~\ref{fig:seq_2} & Interfejs \texttt{IRepozytoriumWag} (\texttt{Repozytorium HuggingFace}) \\ \hline
+\texttt{prognozuj(okno)} & Rys.~\ref{fig:seq_2} & \texttt{ModelFoundation::prognozuj(okno)} / \texttt{ModelPrognostyczny} \\ \hline
+\texttt{obliczMetryki(prognoza, rzeczywiste)} & Rys.~\ref{fig:seq_2} & \texttt{RaportEwaluacji::obliczMetryki(...)} / interfejs \texttt{IEwaluacja} \\ \hline
+\texttt{testDieboldaMariano(p1, p2, true)} & Rys.~\ref{fig:seq_2} & \texttt{RaportEwaluacji::testDieboldaMariano(...)} / interfejs \texttt{IEwaluacja} \\ \hline
+\end{tabular}
+\end{center}
+\end{minipage}
+
+}

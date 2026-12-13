@@ -1,0 +1,74 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI", "Helvetica", Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.2
+
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #0284C7
+  BorderThickness 1.3
+  FontColor #0F172A
+}
+
+skinparam database {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  BorderThickness 1.2
+  FontColor #0F172A
+}
+
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #0F172A
+}
+
+package "System Benchmarku Szeregów Czasowych" {
+  interface "IBenchmarkCLI" as ICLI
+  component "Orkiestrator\nBenchmarku" as ORCH
+
+  interface "IEwaluacja" as IEVAL
+  component "Moduł Ewaluacji\ni Statystyki" as EVAL
+
+  interface "IPrognozowanie" as IPRED
+  component "Silnik Modeli\nPrognostycznych" as MODELS
+
+  interface "IKorpusDanych" as IDATA
+  component "Moduł Danych\ni Walidacji" as DATA
+
+  database "Magazyn Plików\n(CSV / manifest.json)" as FS
+}
+
+package "Systemy zewnętrzne" {
+  interface "IRepozytoriumWag" as IHF
+  component "Repozytorium\nHuggingFace" as EXT_HF
+
+  interface "IZewnetrzneAPI" as IAPI
+  component "API Danych\n(PSE, NBP)" as EXT_API
+}
+
+ICLI -- ORCH
+ORCH -( IPRED
+ORCH -( IEVAL
+ORCH -( IDATA
+
+IPRED -- MODELS
+IEVAL -- EVAL
+IDATA -- DATA
+
+EVAL -( IDATA
+MODELS -( IDATA
+
+IHF -down- EXT_HF
+MODELS -down-( IHF
+
+IAPI -down- EXT_API
+DATA -down-( IAPI
+
+DATA --> FS : zapis / odczyt korpusu
+EVAL --> FS : zapis raportów
+
+@enduml

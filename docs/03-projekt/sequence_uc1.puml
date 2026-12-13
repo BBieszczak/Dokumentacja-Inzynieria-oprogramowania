@@ -1,0 +1,59 @@
+@startuml
+!theme plain
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam defaultFontName "Segoe UI", "Helvetica", Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.2
+skinparam sequenceLifeLineBorderColor #64748B
+skinparam sequenceParticipant {
+  BackgroundColor #FFFFFF
+  BorderColor #0284C7
+  BorderThickness 1.3
+  FontColor #0F172A
+}
+skinparam sequenceActor {
+  BackgroundColor #F8FAFC
+  BorderColor #0F172A
+  BorderThickness 1.4
+}
+hide footbox
+
+actor "Badacz" as User
+participant "Orkiestrator\nBenchmarku" as Orch
+participant "KorpusDanych" as Corpus
+participant "API Danych\n(PSE, NBP)" as API
+participant "SzeregCzasowy" as Series
+participant "OknoWalkForward" as Win
+
+User -> Orch : uruchomPrzygotowanieDanych()
+activate Orch
+
+Orch -> Corpus : zaladujSzeregi()
+activate Corpus
+Corpus -> API : pobierzSzeregiAPI()
+activate API
+API --> Corpus : surowe szeregi (min. 10)
+deactivate API
+Corpus -> Corpus : generujManifest()
+Corpus --> Orch : manifest.json
+deactivate Corpus
+
+Orch -> Series : dolaczCechySwiatPL()
+activate Series
+deactivate Series
+
+Orch -> Series : podzielWalkForward(4)
+activate Series
+Series -> Win : sprawdzBrakWycieku()
+activate Win
+Win --> Series : brak wycieku (true)
+deactivate Win
+Series --> Orch : lista okien testowych
+deactivate Series
+
+Orch --> User : gotowy korpus danych i okna
+deactivate Orch
+
+@enduml
