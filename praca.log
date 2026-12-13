@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.15)  13 DEC 2026 12:39
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.15)  13 DEC 2026 12:44
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -684,12 +684,11 @@ ata/Local/Programs/MiKTeX/fonts/enc/dvips/pl/plrm.enc} <./szablon/logoUR2.jpg>]
 
  (szablon/wstep.tex [1]) (docs/01-opis-systemu/rozdzial1.tex [2
 
-]
+{C:/Users/PC/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/pl/plit.enc}]
 Rozdzia\l  1.
 [3
 
-{C:/Users/PC/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/pl/plit.enc}{C:/User
-s/PC/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/pl/plms.enc}]
+{C:/Users/PC/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/pl/plms.enc}]
 Underfull \hbox (badness 10000) in paragraph at lines 60--60
 []|\OT4/cmr/bx/n/8 Zamawiaj¡cy (In-sty-tut
  []
@@ -1043,7 +1042,7 @@ L3 programming layer <2025-12-24>
 Here is how much of TeX's memory you used:
  15228 strings out of 467871
  317086 string characters out of 5419827
- 790351 words of memory out of 5000000
+ 791351 words of memory out of 5000000
  43754 multiletter control sequences out of 15000+600000
  643320 words of font info for 86 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1064,7 +1063,7 @@ rs/PC/AppData/Local/Programs/MiKTeX/fonts/type1/public/pl/plsy8.pfb><C:/Users/P
 C/AppData/Local/Programs/MiKTeX/fonts/type1/public/pl/plti12.pfb><C:/Users/PC/A
 ppData/Local/Programs/MiKTeX/fonts/type1/public/pl/pltt12.pfb><C:/Users/PC/AppD
 ata/Local/Programs/MiKTeX/fonts/type1/public/pl/pltt8.pfb>
-Output written on praca.pdf (26 pages, 416038 bytes).
+Output written on praca.pdf (26 pages, 417684 bytes).
 PDF statistics:
  185 PDF objects out of 1000 (max. 8388607)
  0 named destinations out of 1000 (max. 500000)

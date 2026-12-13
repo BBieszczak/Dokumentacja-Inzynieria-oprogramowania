@@ -2,9 +2,20 @@
 \addcontentsline{toc}{chapter}{\protect\hspace{0.45cm} WSTĘP}
 
 {\markboth{}{}
-\setlength{\parskip}{1.2ex plus 0.5ex minus 0.2ex}
-\baselineskip 0.6cm
+\setlength{\parskip}{0.9ex plus 0.3ex minus 0.2ex}
+\baselineskip 0.56cm
 
-Funkcje grupowania (ang. grouping functions) to .....
+Niniejszy dokument zawiera analizę i projekt \textbf{Systemu Benchmarku Szeregów Czasowych}, przygotowywanego w ramach przedmiotu Inżynieria oprogramowania oraz pracy inżynierskiej pt. \textit{,,Modele Foundation vs Klasyka: Benchmark Szeregów Czasowych''}. Głównym problemem rozwiązywanym przez system jest brak jednego, powtarzalnego narzędzia pozwalającego uczciwie porównać modele foundation w trybie zero-shot (Chronos, TimesFM) z klasycznymi metodami (SARIMA, LightGBM) oraz prostymi prognozami bazowymi na polskich danych.
+
+Celem systemu jest zautomatyzowanie całego badania: od pobrania szeregów z serwisów PSE i NBP, przez dodanie flag polskich świąt oraz podział walk-forward bez wycieku informacji z przyszłości, aż po wyznaczenie metryk błędów (MASE, MAE, RMSE), czasu obliczeń oraz testu istotności Diebolda-Mariano z poprawką Holma. Całość oparto na otwartoźródłowym stosie języka Python i wyłącznie publicznych danych.
+
+Dokument podzielono na cztery rozdziały odpowiadające kolejnym etapom prac:
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{Rozdział 1} przedstawia kartę systemu, kontekst i interesariuszy, wykaz funkcjonalności oraz aktorów, a także dokumenty zamówieniowe RFI i RFP.
+\item \textbf{Rozdział 2} zawiera specyfikację wymagań funkcjonalnych i niefunkcjonalnych, diagram przypadków użycia, wybrane scenariusze oraz macierz śledzenia.
+\item \textbf{Rozdział 3} prezentuje strukturę statyczną systemu: analizę kandydatów na klasy, diagram klas z opisem relacji, diagram pakietów i pokrycie przypadków użycia.
+\item \textbf{Rozdział 4} opisuje architekturę i zachowanie systemu: podział na komponenty, diagram komponentów, diagramy sekwencji oraz weryfikację spójności.
+\end{itemize}
 
 }
